@@ -3649,3 +3649,64 @@ textarea:focus {
 .fresh-admin .period-performance article small,.fresh-admin .summary-card small,
 .fresh-admin .kpi-card small,.fresh-admin .insight-card small { color:#8191a8!important; }
 .fresh-admin .status,.fresh-admin .badge { color:#5574b7!important; background:#edf3ff!important; }
+
+/* Bring legacy operations pages into the same light admin system */
+.fresh-admin .module-hero {
+  align-items:center!important; padding:0 0 20px!important; margin:0 0 18px!important;
+  color:var(--admin-ink)!important; border:0!important; border-bottom:1px solid var(--admin-line)!important;
+  border-radius:0!important; background:transparent!important; box-shadow:none!important;
+}
+.fresh-admin .module-hero .eyebrow { color:var(--admin-blue)!important; }
+.fresh-admin .module-hero h1 { margin:5px 0 7px!important; color:var(--admin-ink)!important; font-size:28px!important; line-height:1.2!important; letter-spacing:-.03em!important; }
+.fresh-admin .module-hero p { color:var(--admin-muted)!important; }
+.fresh-admin .business-kpis { grid-template-columns:repeat(4,minmax(0,1fr))!important; gap:12px!important; margin:0 0 16px!important; border:0!important; background:transparent!important; }
+.fresh-admin .business-kpis article { border:1px solid var(--admin-line)!important; border-radius:9px!important; box-shadow:0 2px 8px #26395708!important; }
+.fresh-admin .business-kpis article>svg { color:var(--admin-blue)!important; border-radius:7px!important; background:#edf3ff!important; }
+.fresh-admin .business-kpis article.attention>svg { color:#b5474f!important; background:#fff0f0!important; }
+.fresh-admin .business-kpis span { color:#8191a8!important; }
+.fresh-admin .finance-kpis { display:grid!important; grid-template-columns:repeat(4,minmax(0,1fr))!important; gap:12px!important; margin:16px 0!important; }
+.fresh-admin .finance-kpis article { min-width:0; display:grid; grid-template-columns:40px minmax(0,1fr); align-items:center; gap:4px 12px; padding:16px; color:var(--admin-ink)!important; border:1px solid var(--admin-line)!important; border-radius:9px!important; background:#fff!important; box-shadow:0 2px 8px #26395708!important; }
+.fresh-admin .finance-kpis article>svg { grid-row:span 2; width:38px; height:38px; padding:9px; color:var(--admin-blue)!important; border-radius:7px; background:#edf3ff!important; }
+.fresh-admin .finance-kpis article.positive>svg { color:#18794e!important; background:#e7f6ef!important; }
+.fresh-admin .finance-kpis article.negative>svg { color:#b5474f!important; background:#fff0f0!important; }
+.fresh-admin .finance-kpis article span { color:#8191a8!important; font-size:11px; font-weight:700; }
+.fresh-admin .finance-kpis article strong { overflow:hidden; color:#34435a!important; font-size:20px; text-overflow:ellipsis; white-space:nowrap; }
+.fresh-admin .solid-panel { padding:20px!important; border:1px solid var(--admin-line)!important; border-radius:9px!important; background:#fff!important; box-shadow:0 2px 8px #26395708!important; }
+.fresh-admin .solid-panel>header>svg { color:var(--admin-blue)!important; border-radius:7px!important; background:#edf3ff!important; }
+.fresh-admin .solid-panel>header h2,.fresh-admin .category-spend h2 { color:var(--admin-ink)!important; }
+.fresh-admin .solid-panel>header p { color:var(--admin-muted)!important; }
+.fresh-admin .finance-list>div { border-color:#edf1f6!important; }
+.fresh-admin .finance-list strong,.fresh-admin .finance-list>b { color:#34435a!important; }
+.fresh-admin .finance-list small { color:#8191a8!important; }
+.fresh-admin .expense-category,.fresh-admin .payment-method { color:#5574b7!important; border-radius:5px!important; background:#edf3ff!important; }
+.fresh-admin .category-spend article { color:#65758d!important; border-color:#edf1f6!important; }
+.fresh-admin .category-spend article strong { color:#34435a!important; }
+.fresh-admin .category-spend i { background:var(--admin-blue)!important; }
+.fresh-admin .appointment-summary-grid article,.fresh-admin .appointment-toolbar,.fresh-admin .appointment-card { border:1px solid var(--admin-line)!important; border-radius:9px!important; box-shadow:0 2px 8px #26395708!important; }
+.fresh-admin .appointment-summary-grid svg,.fresh-admin .appointment-toolbar svg { color:var(--admin-blue)!important; }
+.fresh-admin .appointment-summary-grid span { color:#8191a8!important; }
+.fresh-admin .appointment-summary-grid strong,.fresh-admin .appointment-toolbar strong { color:#34435a!important; }
+.fresh-admin .appointment-panel { background:transparent!important; }
+.fresh-admin .appointment-card { border-left:3px solid #93adf5!important; }
+.fresh-admin .appointment-card.confirmed { border-left-color:#5d87ff!important; }
+.fresh-admin .appointment-date { background:#f1f5ff!important; }
+.fresh-admin .calendar-controls { padding:12px 0 16px!important; }
+.fresh-admin .calendar-grid { gap:1px!important; overflow:hidden; border:1px solid var(--admin-line)!important; border-radius:9px!important; background:var(--admin-line)!important; box-shadow:0 2px 8px #26395708!important; }
+.fresh-admin .calendar-grid>article { background:#fff!important; }
+.fresh-admin .calendar-grid>article.outside { background:#f6f9fc!important; }
+.fresh-admin .calendar-grid>article.today { box-shadow:inset 0 3px var(--admin-blue)!important; }
+.fresh-admin .calendar-grid>article>header strong { color:#5574b7!important; border-radius:50%; background:#edf3ff!important; }
+.fresh-admin .calendar-grid>article.today>header strong { color:#fff!important; background:var(--admin-blue)!important; }
+.fresh-admin .view-tabs button,.fresh-admin .calendar-period button { color:#65758d!important; border:1px solid var(--admin-line)!important; border-radius:6px!important; background:#fff!important; }
+.fresh-admin .view-tabs button.active { color:#fff!important; border-color:var(--admin-blue)!important; background:var(--admin-blue)!important; }
+.fresh-admin .workshop-column { border:1px solid var(--admin-line)!important; border-radius:9px!important; background:#f1f5fb!important; }
+.fresh-admin .workshop-column>header { color:#5d6f89!important; border-bottom:1px solid var(--admin-line); border-radius:9px 9px 0 0; background:#fff!important; }
+.fresh-admin .workshop-column>header b { color:#5574b7!important; border-radius:5px; background:#edf3ff!important; }
+.fresh-admin .job-card { border:1px solid var(--admin-line)!important; border-left:3px solid var(--admin-blue)!important; border-radius:7px!important; box-shadow:0 2px 8px #26395708!important; }
+.fresh-admin .job-card>strong { color:var(--admin-blue)!important; }
+.fresh-admin .job-card h3 { color:var(--admin-ink)!important; }
+.fresh-admin .report-range { border-color:var(--admin-line)!important; border-radius:9px!important; box-shadow:0 2px 8px #26395708!important; }
+@media (max-width:760px) {
+  .fresh-admin .business-kpis,.fresh-admin .finance-kpis { grid-template-columns:repeat(2,minmax(0,1fr))!important; }
+  .fresh-admin .module-hero { align-items:flex-start!important; flex-direction:column!important; }
+}
