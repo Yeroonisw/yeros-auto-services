@@ -52,7 +52,7 @@ export default function RepairJobs({ form, setForm, updateService, laborLookup, 
       {job.items.map(({ line, index }) => {
         const labor = line.lineType === "labor";
         const lookup = laborLookup[index];
-        return <div className="repair-item" key={index}>
+        return <div className="repair-job-line" key={index}>
           <div className="job-item-top">
             <label>Type<select value={line.lineType || "legacy"} onChange={e => changeType(index, e.target.value)}>
               {!line.lineType && <option value="legacy">Service / part</option>}
@@ -64,11 +64,11 @@ export default function RepairJobs({ form, setForm, updateService, laborLookup, 
             </label>
             <button type="button" aria-label={"Remove line " + (index + 1)} disabled={waiting || form.services.length === 1} onClick={() => remove(index)}>×</button>
           </div>
-          <div className="job-prices">
+          <div className={labor ? "job-prices job-labor-prices" : "job-prices"}>
             <label>{labor ? "Hours / qty" : "Qty"}<input type="number" min="0" step="any" required value={line.quantity} onChange={e => updateService(index, "quantity", e.target.value)} /></label>
             <label>{labor ? "Rate / flat fee" : "Unit price"}<input type="number" min="0" step="0.01" required value={line.price} onChange={e => updateService(index, "price", e.target.value)} /></label>
             {!labor && <label>Unit cost (private)<input type="number" min="0" step="0.01" value={line.cost ?? 0} onChange={e => updateService(index, "cost", e.target.value)} /></label>}
-            <strong>{money.format(lineAmount(line))}</strong>
+            <strong><small>Line total</small>{money.format(lineAmount(line))}</strong>
           </div>
           {line.lineType !== "part" && <div className="job-manual">
             {labor && <small>For a flat fee, leave quantity at 1.</small>}

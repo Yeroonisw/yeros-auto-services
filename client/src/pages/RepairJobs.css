@@ -1,13 +1,33 @@
-.repair-jobs, .repair-job, .repair-item, .repair-jobs label:not(.file-action) { display: grid; gap: 10px; min-width: 0; }
-.repair-jobs { grid-template-columns: minmax(0,1fr); }
+.repair-jobs, .repair-job, .repair-job-line, .repair-jobs label:not(.file-action) { display: grid; gap: 10px; min-width: 0; }
+.repair-jobs { container-type: inline-size; grid-column: 1 / -1; }
+.repair-jobs, .repair-job, .repair-job-line { grid-template-columns: minmax(0,1fr); }
 .repair-job, .job-detail { padding: 16px; border: 1px solid #dce6e6; border-radius: 12px; color: #203a42; background: white; }
 .repair-jobs label:not(.file-action) { font-size: 12px; font-weight: 600; gap: 5px; }
 .repair-jobs .job-title { color: #11675f; }
 .repair-jobs :is(input,select) { width: 100%; min-width: 0; color: #192a36; padding: 9px; background: #fff; border: 1px solid #d4dfdf; border-radius: 8px; min-height: 40px; font-size: 15px; }
-.repair-item { border-top: 1px solid #e3ebec; padding: 12px 0 4px; }
+.repair-job-line { border-top: 1px solid #e3ebec; padding: 12px 0 4px; }
 .job-item-top,.job-prices,.job-summary-line { display:grid; gap:10px; align-items:end; grid-template-columns: minmax(96px, .36fr) minmax(0,1fr) 38px; }
-.job-prices { grid-template-columns: 1fr 1.25fr 1.4fr auto; align-items:center; }
-.job-prices strong { margin-left: auto; grid-column: -2; align-self:end; padding-block: 10px; }
+.job-prices { grid-template-columns: repeat(3,minmax(0,1fr)) minmax(96px,auto); }
+.job-labor-prices { grid-template-columns: repeat(2,minmax(0,1fr)) minmax(96px,auto); }
+.job-prices strong { display:grid; text-align:right; font-variant-numeric:tabular-nums; gap:5px; padding-bottom:10px; overflow-wrap:anywhere; }
+.job-prices strong small { font-size:12px; color:#526270; font-weight:500; margin-bottom:5px; }
+.job-item-top button,.repair-jobs :is(input,select) { height:42px; }
+.job-buttons :is(button,.file-action) { display:inline-flex; justify-content:center; align-items:center; font-size:13px; line-height:1.25; min-height:40px; }
+.job-manual { overflow-wrap:anywhere; }
+.modal-wide:has(#repair-order,.order-intake) { --order-space:22px; }
+.modal-wide > .order-intake { margin:16px var(--order-space,22px); }
+.modal-wide > #repair-order { padding:0 var(--order-space) var(--order-space); }
+:is(#repair-order,.work-order-editor-panel) .service-heading { flex-wrap:wrap; gap:8px; }
+:is(#repair-order,.work-order-editor-panel) .dtc-row > * { min-width:0; }
+@media(max-width:600px) {
+  .modal-wide:has(#repair-order,.order-intake) { --order-space:10px; }
+  .modal-wide > .order-intake { padding:10px; }
+  :is(#repair-order,.work-order-editor-panel) .dtc-row { grid-template-columns:minmax(0,1fr) minmax(0,1fr) 32px; }
+  :is(#repair-order,.work-order-editor-panel) .dtc-row input:nth-child(2) { grid-column:1/-1; grid-row:2; }
+  :is(#repair-order,.work-order-editor-panel) .dtc-row select { grid-column:2; grid-row:1; }
+  :is(#repair-order,.work-order-editor-panel) .dtc-row button { grid-column:3; grid-row:1; }
+  :is(#repair-order,.work-order-editor-panel) .form-actions { flex-wrap:wrap; }
+}
 .job-buttons,.job-sums,.job-manual { display:flex; align-items:center; gap:12px; flex-wrap:wrap; font-size:13px; }
 .job-manual { color:#536672; }
 .job-buttons button,.job-item-top button,.job-buttons .file-action { background:#e8f4f1; color:#0c5651; border:0; border-radius:8px; font-weight:600; padding:10px; cursor:pointer; }
@@ -20,14 +40,20 @@
 .job-detail h3 { margin:0; font-size:16px; overflow-wrap:anywhere; }
 .job-summary-line { grid-template-columns:minmax(0,1fr) auto auto; align-items:center; font-size:13px; padding:10px 0; overflow-wrap:anywhere; }
 .job-summary-line small { display:block; color:#536672; }
-@media(max-width:600px){
+@container (max-width:540px){
   .repair-job,.job-detail { padding:10px; }
   .job-prices { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .job-prices strong { grid-column:2; }
+  .job-labor-prices strong { grid-column:1/-1; display:flex; justify-content:space-between; align-items:center; padding:0; }
+  .job-labor-prices strong small { margin:0; }
+  .job-buttons { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .job-buttons .file-action { grid-column:1/-1; }
+  .job-sums { justify-content:space-between; gap:6px; }
   .job-item-top { grid-template-columns:minmax(0,1fr) 42px; }
   .job-item-top label:nth-child(2) { grid-column:1/-1; grid-row:2; }
-  .job-summary-line { grid-template-columns:1fr auto; }
-  .job-summary-line > div { grid-column:1/-1; }
+
   .job-sums strong { width:100%; }
   .repair-jobs :is(input,select) { font-size:16px; }
 }
+
+@media(max-width:600px){ .job-summary-line { grid-template-columns:1fr auto; } .job-summary-line > div { grid-column:1/-1; } }
