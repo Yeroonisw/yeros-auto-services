@@ -4,7 +4,12 @@ import Sidebar from "./Sidebar.jsx";
 import GlobalSearch from "./GlobalSearch.jsx";
 import { CalendarPlus, Download, FilePlus2, Menu, Plus, UserPlus } from "lucide-react";
 
+import "./AdminWorkspace.css";
+
 const pageNames = {
+  calendar: ["Calendar", "Shop schedule"],
+  reminders: ["Reminders", "Service follow-ups"],
+  security: ["Security & audit", "Access and activity"],
   dashboard: ["Dashboard", "Overview of your shop"],
   customers: ["Customers", "Customer records and service history"],
   vehicles: ["Vehicles", "Garage, mileage and maintenance"],
@@ -35,6 +40,24 @@ export default function AppLayout() {
     window.addEventListener("beforeinstallprompt", capture);
     return () => window.removeEventListener("beforeinstallprompt", capture);
   }, []);
+  useEffect(() => {
+    if (!quickOpen && !open) return;
+    function dismiss(event) {
+      if (event.key !== "Escape") return;
+      setQuickOpen(false);
+      setOpen(false);
+    }
+    function outside(event) {
+      if (!event.target.closest(".header-quick-wrap")) setQuickOpen(false);
+    }
+    document.addEventListener("keydown", dismiss);
+    document.addEventListener("pointerdown", outside);
+    return () => {
+      document.removeEventListener("keydown", dismiss);
+      document.removeEventListener("pointerdown", outside);
+    };
+  }, [quickOpen, open]);
+
   async function installApp() {
     if (!installPrompt) return;
     await installPrompt.prompt();
@@ -47,7 +70,7 @@ export default function AppLayout() {
   }
 
   return (
-    <div className="app-shell admin-v2 fresh-admin">
+    <div className="app-shell admin-v2 fresh-admin minimal-admin">
       <Sidebar open={open} onClose={() => setOpen(false)} />
       {open && <button className="sidebar-overlay" onClick={() => setOpen(false)} aria-label="Close menu" />}
       <main className="main-content">
@@ -56,7 +79,6 @@ export default function AppLayout() {
             <Menu size={19} />
           </button>
           <div className="header-page-context">
-            <span>Yeros workspace</span>
             <strong>{title}</strong>
             <small>{subtitle}</small>
           </div>
@@ -65,7 +87,7 @@ export default function AppLayout() {
             {installPrompt && <button className="header-install-button" onClick={installApp}><Download />Install app</button>}
             {"Notification" in window && Notification.permission === "default" && <button className="header-install-button header-alert-button" onClick={enableNotifications}>Enable alerts</button>}
             <div className="header-quick-wrap">
-              <button className="header-quick-button" onClick={() => setQuickOpen(!quickOpen)} aria-expanded={quickOpen}>
+              <button className="header-quick-button" aria-label="Quick create" onClick={() => setQuickOpen(!quickOpen)} aria-expanded={quickOpen}>
                 <Plus size={17} /> <span>Quick create</span>
               </button>
               {quickOpen && <div className="header-quick-menu">

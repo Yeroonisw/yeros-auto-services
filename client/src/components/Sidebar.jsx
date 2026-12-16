@@ -79,8 +79,7 @@ export default function Sidebar({ open, onClose }) {
       <div className="brand">
         <img src="/yeros-auto-logo.png" alt="Yeros Auto Services LLC" className="sidebar-logo" />
       </div>
-      <div className="sidebar-workspace"><span>Workspace</span><strong>Service operations</strong></div>
-      <nav className="sidebar-nav-groups">
+      <nav className="sidebar-nav-groups" aria-label="Shop navigation">
         {groups.map((group) => <section className="sidebar-nav-group" key={group.label}>
           <div className="sidebar-kicker">{group.label}</div>
           {group.links.filter((link) => (!link.adminOnly || user?.role === "admin") && (user?.role === "admin" || !link.permission || user?.permissions?.includes(link.permission))).map((link) => {

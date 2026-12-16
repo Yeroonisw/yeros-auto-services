@@ -1,0 +1,102 @@
+/* Only the authenticated shop workspace uses this palette. */
+.app-shell.fresh-admin.minimal-admin {
+  --admin-blue: #11675f;
+  --admin-blue-dark: #094b46;
+  --admin-ink: #192a36;
+  --admin-muted: #526270;
+  --admin-canvas: #f6f8f9;
+  --admin-line: #dfe5e9;
+  --fresh-coral: var(--admin-blue);
+  --fresh-ink: var(--admin-ink);
+  --fresh-muted: var(--admin-muted);
+  --fresh-cream: var(--admin-canvas);
+  --soft-accent: #e8f4f1;
+  background: var(--admin-canvas);
+}
+.fresh-admin.minimal-admin .sidebar {
+  box-shadow: none !important;
+  padding: 14px 12px !important;
+}
+.minimal-admin .sidebar .brand { justify-content: flex-start; padding: 0 12px; }
+.minimal-admin .sidebar .sidebar-nav-groups { scrollbar-color: #c8d5d8 transparent; align-content: start; }
+.minimal-admin .sidebar .sidebar-nav-group:not(:has(.nav-link)) { display: none; }
+.minimal-admin .sidebar .sidebar-nav-group .sidebar-kicker {
+  color: #596b77 !important;
+  font-weight: 600;
+  letter-spacing: .08em !important;
+  font-size: 11px !important;
+}
+.minimal-admin .sidebar .nav-link {
+  color: #374956 !important;
+  font-size: 14px !important;
+  font-weight: 500;
+  gap: 10px;
+  min-height: 41px !important;
+  background: transparent;
+  box-shadow: none !important;
+}
+.minimal-admin .sidebar .nav-link:hover { background: #f3f6f7 !important; }
+.minimal-admin .sidebar .nav-link.active {
+  background: var(--soft-accent) !important;
+  color: var(--admin-blue-dark) !important;
+  font-weight: 700;
+}
+.minimal-admin .sidebar .nav-link .nav-icon,
+.minimal-admin .sidebar .nav-link.active .nav-icon { background: transparent !important; color: inherit !important; }
+.minimal-admin .sidebar .user-chip > span { background: var(--soft-accent) !important; color: var(--admin-blue-dark) !important; }
+.minimal-admin .sidebar .logout-button { background: white !important; color: #435360 !important; border: 1px solid var(--admin-line); }
+.minimal-admin .sidebar .logout-button:hover { color: #962c38 !important; background: #fff4f4 !important; }
+.minimal-admin .main-content .app-header {
+  min-height: 68px !important;
+  padding: 10px clamp(12px,2vw,28px) !important;
+  box-shadow: none !important;
+}
+.minimal-admin .app-header .global-search { background: #f6f8f9 !important; border-radius: 10px !important; min-height: 42px; }
+.minimal-admin .app-header .global-search input::placeholder { color: #586a76 !important; }
+.minimal-admin .app-header .global-search:focus-within { border-color: var(--admin-blue) !important; box-shadow: 0 0 0 3px var(--soft-accent) !important; }
+.minimal-admin .app-header .header-install-button {
+  background: white !important;
+  color: var(--admin-blue-dark) !important;
+  border: 1px solid var(--admin-line) !important;
+}
+.minimal-admin .app-header .header-install-button:hover,
+.minimal-admin .app-header .header-quick-menu a:hover,
+.minimal-admin .app-header .header-quick-menu a > svg { background: var(--soft-accent) !important; }
+.minimal-admin .app-header .header-quick-button { min-height: 44px; min-width: 44px; border-radius: 9px !important; }
+.minimal-admin .app-header .header-quick-menu { max-width: calc(100vw - 28px); }
+.minimal-admin .page :is(.panel,.solid-panel,.card,.appointment-card,.module-hero,.stat-card,.finance-card,.detail-summary-grid article,.business-kpis article,.finance-kpis article) {
+  border: 1px solid var(--admin-line) !important;
+  border-radius: 13px !important;
+  box-shadow: none !important;
+  background: white !important;
+}
+.minimal-admin .page :is(.page-heading,.module-hero) h1 { font-size: clamp(22px,2vw,30px); letter-spacing: -.035em; color: var(--admin-ink); }
+.minimal-admin .page :is(.page-heading,.module-hero) p:not(.eyebrow) { color: var(--admin-muted) !important; line-height: 1.5; }
+.minimal-admin .page :is(.business-kpis,.finance-kpis) article > svg,
+.minimal-admin .page .solid-panel > header > svg,
+.minimal-admin .page .template-order-link > span { background: var(--soft-accent) !important; }
+.minimal-admin .page table th { background: #f6f8f9 !important; color: #485b68 !important; font-weight: 600; }
+.minimal-admin .page table :is(td,th) { border-color: var(--admin-line) !important; }
+.minimal-admin .page .button:is(.primary,.secondary) { border-radius: 9px !important; min-height: 40px; font-weight: 600; }
+.minimal-admin .page .button.secondary { color: #334853 !important; border: 1px solid var(--admin-line) !important; background: white !important; }
+.minimal-admin .page .button.secondary:hover { background: var(--admin-canvas) !important; }
+.minimal-admin :is(button,a,input,select,textarea):focus-visible { outline: 2px solid var(--admin-blue); outline-offset: 2px; }
+@media (max-width: 760px) {
+  .minimal-admin .sidebar .nav-link { min-height: 44px !important; }
+  .minimal-admin .app-header .header-quick-button { padding: 0 !important; justify-content: center; }
+  .minimal-admin .page .page-heading { flex-wrap: wrap; gap: 12px; }
+  .minimal-admin .page .button:is(.primary,.secondary) { min-height: 44px; }
+}
+@media (max-width: 760px) {
+  .app-shell.fresh-admin.minimal-admin .main-content {
+    margin-left: 0 !important;
+    width: 100% !important;
+    min-width: 0;
+  }
+  .minimal-admin .main-content .app-header {
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr) 44px;
+    gap: 8px;
+  }
+  .minimal-admin .app-header .global-search { min-width: 0; }
+}
