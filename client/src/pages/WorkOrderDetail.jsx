@@ -311,8 +311,8 @@ export default function WorkOrderDetail() {
         </div>
       </section>
       <section className="detail-summary-grid">
-        <article><UserRound /><span>Customer</span><strong>{order.customer?.name}</strong><small>{order.customer?.phone}<br />{order.customer?.email}{order.customer?.address && <><br />{order.customer.address}</>}</small></article>
-        <article><CarFront /><span>Vehicle</span><strong>{order.vehicle?.year} {order.vehicle?.make} {order.vehicle?.model}</strong><small>{order.vehicle?.plate || "No plate"} - {Number(order.vehicle?.mileage || 0).toLocaleString()} mi</small></article>
+        <article><UserRound /><span>Customer</span><strong>{order.customer && <Link to={"/customers/" + order.customer._id}>{order.customer.name}</Link>}</strong><small>{order.customer?.phone}<br />{order.customer?.email}{order.customer?.address && <><br />{order.customer.address}</>}</small></article>
+        <article><CarFront /><span>Vehicle</span><strong>{order.vehicle && <Link to={"/vehicles/" + order.vehicle._id}>{order.vehicle.year} {order.vehicle.make} {order.vehicle.model}</Link>}</strong><small>{order.vehicle?.plate || "No plate"} - {Number(order.vehicle?.mileage || 0).toLocaleString()} mi</small></article>
         <article><Hash /><span>VIN</span><strong>{order.vehicle?.vin || "Not recorded"}</strong><small>{order.vehicle?.color || "Color not recorded"}</small></article>
         <article><CalendarDays /><span>Opened</span><strong>{new Date(order.openedAt).toLocaleDateString()}</strong><small>{order.completedAt ? `Completed ${new Date(order.completedAt).toLocaleDateString()}` : "Not completed"}</small></article>
       </section>

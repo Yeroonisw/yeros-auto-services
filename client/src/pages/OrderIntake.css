@@ -1,0 +1,18 @@
+.order-intake { margin: 16px 0; padding: 16px; color: #192a36; background: #f4f9f8; border: 1px solid #d2e4df; border-radius: 12px; }
+.order-intake .intake-fields,.intake-search { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; padding: 0; margin: 12px 0 0; border: none; min-width: 0; }
+.intake-search { grid-template-columns: minmax(0,1fr) auto; align-items: end; margin: 0; }
+.order-intake label { display: grid; gap: 5px; min-width: 0; font-size: 13px; font-weight: 600; }
+.order-intake :is(input,select) { width: 100%; min-width: 0; min-height: 42px; font-size: 16px; color: #192a36; border: 1px solid #cad8d7; background: white; border-radius: 8px; padding: 8px; }
+.intake-actions,.intake-warning { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+.intake-warning { grid-column: 1/-1; padding: 10px; color: #734a0f; background: #fff4dc; }
+.intake-results { display: grid; gap: 3px; max-height: 190px; overflow: auto; margin-top: 8px; }
+.intake-results button { text-align: left; padding: 12px; background: white; color: #164b45; border: 1px solid #d2e4df; border-radius: 6px; cursor: pointer; }
+.intake-results button:hover { background: #e1f1ec; }
+.order-intake p,.intake-actions,.intake-warning { font-size: 13px; }
+.order-intake [role=alert] { color: #a32222; }
+@media(max-width:600px) {
+  .order-intake .intake-fields,.intake-search { grid-template-columns: minmax(0,1fr); }
+  .order-intake .button { width: 100%; justify-content: center; }
+}
+
+.order-intake .intake-selection { min-width: 0; padding: 0; margin: 0; border: 0; }

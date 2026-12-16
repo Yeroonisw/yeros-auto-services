@@ -1,3 +1,4 @@
+import InvoiceLink from "../components/InvoiceLink.jsx";
 import { useEffect, useState } from "react";
 import { Activity, ArrowLeft, CalendarDays, Camera, CarFront, FileUp, Gauge, Hash, Palette, Repeat2, TrendingUp, UserRound } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
@@ -61,7 +62,7 @@ export default function VehicleDetail() {
   return <div className="page">
     <Alert message={error} onClose={() => setError("")} />
     {data && <>
-      <div className="detail-topbar"><Link className="back-link" to="/vehicles"><ArrowLeft size={17} /> Vehicles</Link></div>
+      <div className="detail-topbar"><Link className="back-link" to="/vehicles"><ArrowLeft size={17} /> Vehicles</Link>{data.vehicle.customer?._id && <Link className="button primary" to={"/work-orders?new=1&customer=" + data.vehicle.customer._id + "&vehicle=" + data.vehicle._id}>+ New work order</Link>}</div>
       <section className="detail-hero vehicle-hero">
         <div><p className="eyebrow">Vehicle profile</p><h1>{data.vehicle.year} {data.vehicle.make} {data.vehicle.model}</h1><p>Owned by <Link to={`/customers/${data.vehicle.customer?._id}`}>{data.vehicle.customer?.name}</Link></p></div>
         <CarFront size={54} strokeWidth={1.4} />
@@ -118,7 +119,7 @@ export default function VehicleDetail() {
         <div className="panel-heading"><h2><CalendarDays size={18} /> Repair timeline</h2><p>Service history, diagnostic codes and totals.</p></div>
         {data.orders.length ? <div className="vehicle-timeline">{data.orders.map((order) => <article key={order._id}>
           <div className="timeline-date"><strong>{new Date(order.openedAt).toLocaleDateString()}</strong><span>{order.status.replace("_", " ")}</span></div>
-          <div className="timeline-body"><Link to={`/work-orders/${order._id}`}>{order.orderNumber}</Link><h3>{order.services.map((item) => item.description).join(", ") || "No services recorded"}</h3>
+          <div className="timeline-body"><Link to={`/work-orders/${order._id}`}>{order.orderNumber}</Link> <InvoiceLink order={order} /><h3>{order.services.map((item) => item.description).join(", ") || "No services recorded"}</h3>
             {order.dtcCodes?.length > 0 && <div className="timeline-dtc">{order.dtcCodes.map((dtc) => <span key={dtc.code}>{dtc.code}</span>)}</div>}
             {order.notes && <p>{order.notes}</p>}
           </div>

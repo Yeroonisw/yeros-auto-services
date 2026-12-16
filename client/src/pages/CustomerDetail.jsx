@@ -1,3 +1,4 @@
+import InvoiceLink from "../components/InvoiceLink.jsx";
 import { useEffect, useState } from "react";
 import { ArrowLeft, CalendarDays, CarFront, ClipboardList, FileText, KeyRound, Mail, MapPin, MessageCircle, Phone, PhoneCall, Send, StickyNote, UserRound } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
@@ -43,7 +44,7 @@ export default function CustomerDetail() {
   return <div className="page">
     <Alert message={error} onClose={() => setError("")} />
     {data && <>
-      <div className="detail-topbar"><Link className="back-link" to="/customers"><ArrowLeft size={17} /> Customers</Link></div>
+      <div className="detail-topbar"><Link className="back-link" to="/customers"><ArrowLeft size={17} /> Customers</Link><Link className="button primary" to={"/work-orders?new=1&customer=" + data.customer._id}>+ New work order</Link></div>
       <section className="detail-hero customer-hero">
         <div><p className="eyebrow">Customer profile</p><h1>{data.customer.name}</h1><p>Customer since {new Date(data.customer.createdAt).toLocaleDateString()}</p></div>
         <UserRound size={46} strokeWidth={1.4} />
@@ -72,8 +73,8 @@ export default function CustomerDetail() {
       </div>
       <section className="panel profile-section profile-orders">
         <div className="panel-heading"><h2><ClipboardList size={18} /> Repair history</h2><p>All work orders for this customer.</p></div>
-        {data.orders.length ? <div className="table-wrap"><table><thead><tr><th>Order</th><th>Vehicle</th><th>Services</th><th>Status</th><th>Total</th></tr></thead>
-          <tbody>{data.orders.map((order) => <tr key={order._id}><td><Link className="record-link" to={`/work-orders/${order._id}`}>{order.orderNumber}</Link></td><td>{order.vehicle ? `${order.vehicle.year} ${order.vehicle.make} ${order.vehicle.model}` : "-"}</td><td>{order.services.map((item) => item.description).join(", ") || "-"}</td><td><span className={`status ${order.status}`}>{order.status.replace("_", " ")}</span></td><td>{money.format(order.total)}</td></tr>)}</tbody>
+        {data.orders.length ? <div className="table-wrap"><table><thead><tr><th>Order</th><th>Vehicle</th><th>Services</th><th>Status</th><th>Total</th><th>Invoice</th></tr></thead>
+          <tbody>{data.orders.map((order) => <tr key={order._id}><td><Link className="record-link" to={`/work-orders/${order._id}`}>{order.orderNumber}</Link></td><td>{order.vehicle ? `${order.vehicle.year} ${order.vehicle.make} ${order.vehicle.model}` : "-"}</td><td>{order.services.map((item) => item.description).join(", ") || "-"}</td><td><span className={`status ${order.status}`}>{order.status.replace("_", " ")}</span></td><td>{money.format(order.total)}</td><td><InvoiceLink order={order} /></td></tr>)}</tbody>
         </table></div> : <Empty>No repairs recorded.</Empty>}
       </section>
       <section className="customer-followup-grid">

@@ -91,8 +91,8 @@ export default function AppLayout() {
                 <Plus size={17} /> <span>Quick create</span>
               </button>
               {quickOpen && <div className="header-quick-menu">
-                <Link to="/customers" onClick={() => setQuickOpen(false)}><UserPlus /><span><strong>New customer</strong><small>Add contact and vehicle</small></span></Link>
-                <Link to="/work-orders" onClick={() => setQuickOpen(false)}><FilePlus2 /><span><strong>Work order</strong><small>Start a new repair</small></span></Link>
+                <Link to="/customers?new=1" onClick={() => setQuickOpen(false)}><UserPlus /><span><strong>New customer</strong><small>Add contact and start an order</small></span></Link>
+                <Link to="/work-orders?new=1" onClick={() => setQuickOpen(false)}><FilePlus2 /><span><strong>Work order</strong><small>Start a new repair</small></span></Link>
                 <Link to="/appointments" onClick={() => setQuickOpen(false)}><CalendarPlus /><span><strong>Appointment</strong><small>Schedule service</small></span></Link>
               </div>}
             </div>

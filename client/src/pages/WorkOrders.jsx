@@ -1,9 +1,11 @@
+import OrderIntake from "./OrderIntake.jsx";
+import { ownerId, selectPair } from "./orderLinks.js";
 import { Balance } from "./OrderCheckout.jsx";
 import { useEffect, useMemo, useState } from "react";
 import api, { errorMessage } from "../api.js";
 import Modal from "../components/Modal.jsx";
 import { Alert, Empty, Loading } from "../components/PageState.jsx";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { appendReceiptLines, previewReceipt } from "../receiptReader.js";
 import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 
@@ -28,6 +30,9 @@ export default function WorkOrders() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [orders, setOrders] = useState([]);
+  const [ready, setReady] = useState(false);
+  const [mode, setMode] = useState("");
+  const [busy, setBusy] = useState(false);
   const [customers, setCustomers] = useState([]);
   const [vehicles, setVehicles] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -55,20 +60,20 @@ export default function WorkOrders() {
   async function loadReferences() {
     try {
       const [{ data: customerData }, { data: vehicleData }] = await Promise.all([api.get("/customers"), api.get("/vehicles")]);
-      setCustomers(customerData); setVehicles(vehicleData);
+      setCustomers(customerData); setVehicles(vehicleData); setReady(true);
     } catch (requestError) { setError(errorMessage(requestError)); }
   }
   useEffect(() => { loadReferences(); }, []);
   useEffect(() => { loadOrders(); }, [page, status, query]);
   useEffect(() => {
-    if (searchParams.get("new") === "1" && customers.length && vehicles.length && !modalOpen) open();
-  }, [searchParams, customers, vehicles]);
+    if (searchParams.get("new") === "1" && ready && !modalOpen) open();
+  }, [searchParams, ready]);
 
-  const customerVehicles = useMemo(() => vehicles.filter((vehicle) => (vehicle.customer?._id || vehicle.customer) === form.customer), [vehicles, form.customer]);
   const subtotal = useMemo(() => form.services.reduce((sum, item) => sum + Number(item.quantity || 0) * Number(item.price || 0), 0) + Number(form.labor || 0) + calculateTravelFee(form.travelDistanceMilesOneWay, form.travelRatePerMile), [form]);
   const partsCost = useMemo(() => form.services.reduce((sum, item) => sum + Number(item.quantity || 0) * Number(item.cost || 0), 0), [form]);
 
   function open(order = null) {
+    setMode(""); setError(""); setLaborLookup({});
     setEditing(order);
     if (order) {
       setForm({
@@ -86,13 +91,13 @@ export default function WorkOrders() {
         labor: order.labor || 0, travelDistanceMilesOneWay: order.travelDistanceMilesOneWay || 0, travelRatePerMile: order.travelRatePerMile ?? TRAVEL_RATE_PER_MILE, taxRate: order.taxRate || 0, paymentMethod: order.paymentMethod || "Pending", notes: order.notes || "",
       });
     } else {
-      const customer = customers[0]?._id || "";
-      const firstVehicle = vehicles.find((vehicle) => (vehicle.customer?._id || vehicle.customer) === customer);
+      const pair = selectPair(customers, vehicles, searchParams.get("customer"), searchParams.get("vehicle"));
+      if (pair.customer && searchParams.get("addVehicle") === "1") setMode("vehicle");
       setForm({
         ...blank,
-        customer,
-        vehicle: firstVehicle?._id || "",
-        oilChange: { ...blank.oilChange, mileage: firstVehicle?.mileage || 0 },
+        customer: pair.customer,
+        vehicle: pair.vehicle,
+        oilChange: { ...blank.oilChange, mileage: pair.mileage },
         services: [{ description: "", quantity: 1, price: 0, cost: 0 }],
         dtcCodes: [{ code: "", description: "", status: "active" }],
       });
@@ -100,14 +105,11 @@ export default function WorkOrders() {
     setModalOpen(true);
   }
 
-  function updateCustomer(customer) {
-    const firstVehicle = vehicles.find((vehicle) => (vehicle.customer?._id || vehicle.customer) === customer);
-    setForm({ ...form, customer, vehicle: firstVehicle?._id || "", oilChange: { ...form.oilChange, mileage: firstVehicle?.mileage || form.oilChange.mileage } });
-  }
-
-  function updateVehicle(vehicleId) {
-    const vehicle = vehicles.find((item) => item._id === vehicleId);
-    setForm({ ...form, vehicle: vehicleId, oilChange: { ...form.oilChange, mileage: vehicle?.mileage || form.oilChange.mileage } });
+  function select(customer, vehicleId, people = customers, cars = vehicles) {
+    const pair = selectPair(people, cars, customer, vehicleId);
+    setLaborLookup({});
+    setForm(old => ({ ...old, customer: pair.customer, vehicle: pair.vehicle,
+      oilChange: { ...old.oilChange, mileage: pair.mileage } }));
   }
 
   function updateService(index, field, value) {
@@ -166,6 +168,10 @@ export default function WorkOrders() {
 
   async function submit(event) {
     event.preventDefault();
+    if (saving || busy || mode || !form.customer || !vehicles.some(v => v._id === form.vehicle && ownerId(v) === form.customer)) {
+      setError("Select the customer and one of their vehicles.");
+      return;
+    }
     setSaving(true); setError("");
     try {
       const payload = {
@@ -195,10 +201,10 @@ export default function WorkOrders() {
     <div className="page">
       <div className="page-heading">
         <div><p className="eyebrow">Service desk</p><h1>Work orders</h1><p>Create estimates, track repairs and close completed jobs.</p></div>
-        <button className="button primary" onClick={() => open()} disabled={!customers.length || !vehicles.length}>+ New work order</button>
+        <button className="button primary" onClick={() => open()} disabled={!ready}>+ New work order</button>
       </div>
-      {(!customers.length || !vehicles.length) && !loading && <Alert message="Add at least one customer and vehicle before creating a work order." onClose={() => {}} />}
-      <Alert message={error} onClose={() => setError("")} />
+      {!ready && error && <button className="button secondary" onClick={() => { setError(""); loadReferences(); }}>Reload customers and vehicles</button>}
+      <Alert message={modalOpen ? "" : error} onClose={() => setError("")} />
       <form className="module-toolbar order-toolbar" onSubmit={(event) => { event.preventDefault(); setPage(1); setQuery(search.trim()); }}>
         <label><Search /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search order, service or notes" /></label>
         <select aria-label="Filter by status" value={status} onChange={(event) => { setPage(1); setStatus(event.target.value); }}><option value="">All statuses</option>{Object.entries(labels).map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select>
@@ -209,18 +215,22 @@ export default function WorkOrders() {
           <thead><tr><th>Order</th><th>Customer / Vehicle</th><th>Status</th><th>Opened</th><th>Total</th><th className="actions">Actions</th></tr></thead>
           <tbody>{orders.map((order) => <tr key={order._id}>
             <td><button className="record-link" onClick={() => navigate(`/work-orders/${order._id}`)}>{order.orderNumber}</button></td>
-            <td>{order.customer?.name || "-"}<small className="table-note">{order.vehicle ? `${order.vehicle.year} ${order.vehicle.make} ${order.vehicle.model}` : "-"}</small></td>
+            <td>{order.customer && <Link className="record-link" to={"/customers/" + order.customer._id}>{order.customer.name}</Link>}
+              <small className="table-note">{order.vehicle && <Link to={"/vehicles/" + order.vehicle._id}>{order.vehicle.year} {order.vehicle.make} {order.vehicle.model} {order.vehicle.plate}</Link>}</small></td>
             <td><span className={`status ${order.status}`}>{labels[order.status]}</span></td>
             <td>{new Date(order.openedAt).toLocaleDateString()}</td><td><strong>{money.format(order.total || 0)}</strong><Balance order={order} /></td>
-            <td className="actions"><button className="text-button view-button" onClick={() => navigate(`/work-orders/${order._id}`)}>View</button><button className="text-button" onClick={() => downloadInvoice(order)}>PDF</button><button className="text-button" onClick={() => open(order)}>Edit</button><button className="text-button danger" onClick={() => remove(order)}>Delete</button></td>
+            <td className="actions"><button className="text-button view-button" onClick={() => navigate(`/work-orders/${order._id}`)}>View</button><button className="text-button" onClick={() => downloadInvoice(order)}>PDF</button><button className="text-button" disabled={!ready} onClick={() => open(order)}>Edit</button><button className="text-button danger" onClick={() => remove(order)}>Delete</button></td>
           </tr>)}</tbody>
         </table></div> : <Empty>No work orders match this view.</Empty>}
         {!loading && <div className="pagination"><span>{pagination.total} work orders · Page {pagination.page} of {pagination.pages}</span><div><button onClick={() => setPage((value) => Math.max(1, value - 1))} disabled={page <= 1} aria-label="Previous page"><ChevronLeft /></button><button onClick={() => setPage((value) => Math.min(pagination.pages, value + 1))} disabled={page >= pagination.pages} aria-label="Next page"><ChevronRight /></button></div></div>}
       </section>
-      {modalOpen && <Modal title={editing ? `Edit ${editing.orderNumber}` : "New work order"} onClose={() => { setModalOpen(false); setSearchParams({}); }} wide>
-        <form className="form-grid" onSubmit={submit}>
-          <label>Customer<select value={form.customer} onChange={(e) => updateCustomer(e.target.value)} required><option value="">Select customer</option>{customers.map((customer) => <option key={customer._id} value={customer._id}>{customer.name}</option>)}</select></label>
-          <label>Vehicle<select value={form.vehicle} onChange={(e) => updateVehicle(e.target.value)} required><option value="">Select vehicle</option>{customerVehicles.map((vehicle) => <option key={vehicle._id} value={vehicle._id}>{vehicle.year} {vehicle.make} {vehicle.model} {vehicle.plate ? `- ${vehicle.plate}` : ""}</option>)}</select></label>
+      {modalOpen && <Modal title={editing ? `Edit ${editing.orderNumber}` : "New work order"} onClose={() => { if (!busy && !saving) { setModalOpen(false); setSearchParams({}); } }} wide>
+        <Alert message={error} onClose={() => setError("")} />
+        <OrderIntake customers={customers} vehicles={vehicles} form={form}
+          mode={mode} setMode={setMode} busy={busy || saving} setBusy={setBusy} onSelect={select}
+          onAddCustomer={c => { const list = [c, ...customers.filter(item => item._id !== c._id)]; setCustomers(list); select(c._id, null, list); }}
+          onAddVehicle={v => { const list = [v, ...vehicles.filter(item => item._id !== v._id)]; setVehicles(list); select(form.customer, v._id, customers, list); }} />
+        {!mode && <form id="repair-order" className="form-grid" onSubmit={submit}>
           <label className="span-2">Status<select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>{Object.entries(labels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
           <div className="span-2 service-editor">
             <div className="service-heading">
@@ -276,8 +286,8 @@ export default function WorkOrders() {
           <label className="span-2">Notes<textarea rows="3" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></label>
           <div className="order-total span-2"><span>Estimated total</span><strong>{money.format(subtotal * (1 + Number(form.taxRate || 0) / 100))}</strong></div>
           <div className="profit-preview span-2"><span>Parts cost: <strong>{money.format(partsCost)}</strong></span><span>Gross profit before overhead: <strong>{money.format(subtotal - partsCost)}</strong></span></div>
-          <div className="form-actions span-2"><button type="button" className="button secondary" onClick={() => { setModalOpen(false); setSearchParams({}); }}>Cancel</button><button className="button primary" disabled={saving}>{saving ? "Saving..." : "Save work order"}</button></div>
-        </form>
+          <div className="form-actions span-2"><button type="button" className="button secondary" onClick={() => { setModalOpen(false); setSearchParams({}); }}>Cancel</button><button className="button primary" disabled={saving || !form.vehicle || !form.customer}>{saving ? "Saving..." : "Save work order"}</button></div>
+        </form>}
       </Modal>}
     </div>
   );

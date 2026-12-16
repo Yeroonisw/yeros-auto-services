@@ -150,6 +150,6 @@ export default function Dashboard() {
       </div>
     </section>
 
-    <nav className="template-quick-links" aria-label="Quick links"><span>QUICK ACCESS</span><Link to="/estimates"><Plus />New estimate</Link><Link to="/appointments"><CalendarDays />Book service</Link><Link to="/scanner-reports"><Plus />Import scan</Link><Link to="/assistant"><Sparkles />AI diagnostics</Link><Link to="/customers"><UserCheck />Add customer</Link></nav>
+    <nav className="template-quick-links" aria-label="Quick links"><span>QUICK ACCESS</span><Link to="/estimates"><Plus />New estimate</Link><Link to="/appointments"><CalendarDays />Book service</Link><Link to="/scanner-reports"><Plus />Import scan</Link><Link to="/assistant"><Sparkles />AI diagnostics</Link><Link to="/customers?new=1"><UserCheck />Add customer</Link></nav>
   </div>;
 }

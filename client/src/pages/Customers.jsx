@@ -1,3 +1,4 @@
+import { phoneKey } from "./orderLinks.js";
 import { useEffect, useState } from "react";
 import api, { errorMessage } from "../api.js";
 import Modal from "../components/Modal.jsx";
@@ -18,6 +19,7 @@ export default function Customers() {
   const [form, setForm] = useState(emptyForm);
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState(initialSearch);
+  const duplicate = !editing && phoneKey(form.phone) && customers.find(c => phoneKey(c.phone) === phoneKey(form.phone));
   const [history, setHistory] = useState(null);
   const [historyLoading, setHistoryLoading] = useState(false);
 
@@ -34,6 +36,13 @@ export default function Customers() {
   }
 
   useEffect(() => { load(initialSearch); }, []);
+
+  useEffect(() => {
+    if (searchParams.get("new") === "1") {
+      open();
+      setSearchParams({}, { replace: true });
+    }
+  }, [searchParams]);
 
   async function searchCustomers(event) {
     event.preventDefault();
@@ -55,6 +64,7 @@ export default function Customers() {
   }
 
   function open(customer = null) {
+    setError("");
     setEditing(customer);
     setForm(customer ? { name: customer.name, phone: customer.phone, email: customer.email || "", address: customer.address || "", notes: customer.notes || "" } : emptyForm);
     setModalOpen(true);
@@ -62,11 +72,19 @@ export default function Customers() {
 
   async function submit(event) {
     event.preventDefault();
+    if (saving) return;
+    const startOrder = event.nativeEvent.submitter?.value === "order";
     setSaving(true);
     setError("");
     try {
       if (editing) await api.put(`/customers/${editing._id}`, form);
-      else await api.post("/customers", form);
+      else {
+        const { data } = await api.post("/customers", form);
+        if (startOrder) {
+          navigate("/work-orders?new=1&addVehicle=1&customer=" + data._id);
+          return;
+        }
+      }
       setModalOpen(false);
       await load();
     } catch (requestError) {
@@ -92,7 +110,7 @@ export default function Customers() {
         <div><p className="eyebrow">Directory</p><h1>Customers</h1><p>Manage customer contact and service information.</p></div>
         <button className="button primary" onClick={() => open()}>+ New customer</button>
       </div>
-      <Alert message={error} onClose={() => setError("")} />
+      <Alert message={modalOpen ? "" : error} onClose={() => setError("")} />
       <section className="panel">
         <form className="customer-search" onSubmit={searchCustomers}>
           <input placeholder="Search by name, phone or email..." value={search} onChange={(e) => setSearch(e.target.value)} />
@@ -115,13 +133,19 @@ export default function Customers() {
       </section>
       {modalOpen && (
         <Modal title={editing ? "Edit customer" : "New customer"} onClose={() => setModalOpen(false)}>
+          <Alert message={error} onClose={() => setError("")} />
           <form className="form-grid" onSubmit={submit}>
-            <label className="span-2">Full name<input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required /></label>
-            <label>Phone<input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} required /></label>
-            <label>Email<input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>
-            <label className="span-2">Address<input value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} /></label>
-            <label className="span-2">Notes<textarea value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} rows="3" /></label>
-            <div className="form-actions span-2"><button type="button" className="button secondary" onClick={() => setModalOpen(false)}>Cancel</button><button className="button primary" disabled={saving}>{saving ? "Saving..." : "Save customer"}</button></div>
+            <label className="span-2">Full name<input autoFocus autoComplete="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required /></label>
+            <label>Phone<input type="tel" autoComplete="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} required /></label>
+            {duplicate && <div className="span-2" role="status">Phone already listed for {duplicate.name}.{" "}
+              <button type="button" className="text-button" onClick={() => navigate("/work-orders?new=1&customer=" + duplicate._id)}>Use existing customer for a work order</button>
+            </div>}
+            <label>Email (optional)<input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>
+            <label className="span-2">Address (optional)<input value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} /></label>
+            <label className="span-2">Notes (optional)<textarea value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} rows="3" /></label>
+            <div className="form-actions span-2"><button type="button" className="button secondary" onClick={() => setModalOpen(false)}>Cancel</button>
+              <button className="button secondary" disabled={saving}>{saving ? "Saving..." : "Save customer"}</button>
+              {!editing && <button className="button primary" value="order" disabled={saving}>Save & start work order</button>}</div>
           </form>
         </Modal>
       )}
