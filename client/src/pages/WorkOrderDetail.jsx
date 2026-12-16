@@ -1,3 +1,4 @@
+import OrderCheckout from "./OrderCheckout.jsx";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, CalendarDays, CarFront, Clock3, Download, Hash, Plus, Save, UserRound, X } from "lucide-react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
@@ -170,6 +171,31 @@ export default function WorkOrderDetail() {
     }
   }
 
+  async function recordPayment(paid, paymentMethod) {
+    const received = money.format(paid - Number(order.amountPaid || 0));
+    if (!window.confirm("Record " + received + " via " + paymentMethod + " for " + order.orderNumber +
+      "?\nTotal paid: " + money.format(paid) + " · Remaining: " + money.format(order.total - paid) +
+      "\nThis updates the order’s payment method. No charge will be made.")) return;
+    setSavingOrder(true);
+    setError("");
+    try {
+      const { data: latest } = await api.get("/work-orders/" + id);
+      if (["updatedAt", "amountPaid", "paymentStatus", "status", "total", "paymentMethod"].some(key => latest[key] !== order[key])) {
+        setOrder(latest);
+        setStatus(latest.status);
+        setError("Order changed. Review the updated balance before recording payment.");
+        return;
+      }
+      const { data } = await api.put("/work-orders/" + id, { amountPaid: paid, paymentMethod });
+      setOrder(data);
+      setStatus(data.status);
+    } catch (requestError) {
+      setError("Check the current balance before retrying. " + errorMessage(requestError));
+    } finally {
+      setSavingOrder(false);
+    }
+  }
+
   async function downloadInvoice() {
     try {
       const response = await api.get(`/work-orders/${id}/invoice`, { responseType: "blob" });
@@ -192,10 +218,13 @@ export default function WorkOrderDetail() {
       <div className="detail-topbar">
         <Link className="back-link" to="/work-orders"><ArrowLeft size={17} /> Work orders</Link>
         <div className="detail-action-row">
-          <button className="button primary" onClick={openEditor}>Edit order now</button>
-          <button className="button primary" onClick={downloadInvoice}><Download size={16} /> Download invoice</button>
+          <button className="button primary" onClick={openEditor} disabled={savingOrder || editOpen || savingStatus}>Edit order</button>
+          <button className="button primary" onClick={downloadInvoice} disabled={editOpen || savingOrder || savingStatus}><Download size={16} /> Download invoice</button>
         </div>
       </div>
+      {!editOpen && <OrderCheckout key={[order._id, order.updatedAt, order.amountPaid, order.status].join(":")}
+        order={order} methods={paymentMethods} onPayment={recordPayment}
+        busy={savingOrder || savingStatus || status !== order.status} />}
       {editOpen && form && <section className="panel work-order-editor-panel">
         <div className="panel-heading">
           <div><h2>Edit work order</h2><p>Update services, prices, labor, diagnostics, oil change and notes.</p></div>
@@ -272,11 +301,11 @@ export default function WorkOrderDetail() {
           <span className={`status large ${order.status}`}>{labels[order.status]}</span>
           <label>
             <span>Change status</span>
-            <select value={status} onChange={(event) => setStatus(event.target.value)} disabled={savingStatus}>
+            <select value={status} onChange={(event) => setStatus(event.target.value)} disabled={savingStatus || savingOrder || editOpen}>
               {Object.entries(labels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </select>
           </label>
-          <button className="button primary" onClick={saveStatus} disabled={savingStatus || status === order.status}>
+          <button className="button primary" onClick={saveStatus} disabled={savingStatus || savingOrder || editOpen || status === order.status}>
             {savingStatus ? "Saving..." : "Save status"}
           </button>
         </div>

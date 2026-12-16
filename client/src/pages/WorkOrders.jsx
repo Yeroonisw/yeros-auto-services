@@ -1,3 +1,4 @@
+import { Balance } from "./OrderCheckout.jsx";
 import { useEffect, useMemo, useState } from "react";
 import api, { errorMessage } from "../api.js";
 import Modal from "../components/Modal.jsx";
@@ -174,7 +175,11 @@ export default function WorkOrders() {
         dtcCodes: form.dtcCodes.filter((item) => item.code.trim()),
       };
       if (editing) await api.put(`/work-orders/${editing._id}`, payload);
-      else await api.post("/work-orders", payload);
+      else {
+        const { data } = await api.post("/work-orders", payload);
+        navigate("/work-orders/" + data._id, { replace: searchParams.get("new") === "1" });
+        return;
+      }
       setModalOpen(false); setSearchParams({}); await Promise.all([loadOrders(), loadReferences()]);
     } catch (requestError) { setError(errorMessage(requestError)); }
     finally { setSaving(false); }
@@ -206,7 +211,7 @@ export default function WorkOrders() {
             <td><button className="record-link" onClick={() => navigate(`/work-orders/${order._id}`)}>{order.orderNumber}</button></td>
             <td>{order.customer?.name || "-"}<small className="table-note">{order.vehicle ? `${order.vehicle.year} ${order.vehicle.make} ${order.vehicle.model}` : "-"}</small></td>
             <td><span className={`status ${order.status}`}>{labels[order.status]}</span></td>
-            <td>{new Date(order.openedAt).toLocaleDateString()}</td><td><strong>{money.format(order.total || 0)}</strong></td>
+            <td>{new Date(order.openedAt).toLocaleDateString()}</td><td><strong>{money.format(order.total || 0)}</strong><Balance order={order} /></td>
             <td className="actions"><button className="text-button view-button" onClick={() => navigate(`/work-orders/${order._id}`)}>View</button><button className="text-button" onClick={() => downloadInvoice(order)}>PDF</button><button className="text-button" onClick={() => open(order)}>Edit</button><button className="text-button danger" onClick={() => remove(order)}>Delete</button></td>
           </tr>)}</tbody>
         </table></div> : <Empty>No work orders match this view.</Empty>}

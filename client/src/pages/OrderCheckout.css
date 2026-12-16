@@ -1,0 +1,16 @@
+.order-balance { display: block; margin-top: 4px; color: #526270; font-size: 12px; }
+.checkout-box { background: white; color: #192a36; border: 1px solid #dfe5e9; border-radius: 14px; padding: clamp(14px, 2vw, 24px); }
+.checkout-figures { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; color: #526270; font-size: 13px; }
+.checkout-figures strong { display: block; margin-top: 5px; color: #192a36; font-size: clamp(17px,2vw,24px); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.checkout-figures div:last-child strong { color: #11675f; }
+.checkout-tools, .checkout-box form { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-top: 16px; }
+.checkout-box form { border-top: 1px solid #dfe5e9; padding-top: 16px; }
+.checkout-box label { display: grid; gap: 6px; font-size: 13px; flex: 1 1 180px; min-width: 0; }
+.checkout-box :is(input,select) { min-width: 0; width: 100%; min-height: 42px; font-size: 16px; }
+.checkout-box p { flex-basis: 100%; color: #43605c; font-size: 14px; }
+.checkout-box button:disabled { opacity: .55; cursor: not-allowed; }
+@media (max-width: 600px) {
+  .checkout-figures { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .checkout-figures div:last-child { grid-column: 1 / -1; }
+  .checkout-box .button { width: 100%; justify-content: center; }
+}
