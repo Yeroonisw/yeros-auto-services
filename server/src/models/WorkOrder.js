@@ -2,6 +2,9 @@ import mongoose from "mongoose";
 
 const serviceSchema = new mongoose.Schema(
   {
+    jobId: { type: String, trim: true },
+    jobName: { type: String, trim: true, maxlength: 100 },
+    lineType: { type: String, enum: ["labor", "part"] },
     description: { type: String, required: true, trim: true },
     quantity: { type: Number, min: 0, default: 1 },
     price: { type: Number, min: 0, default: 0 },

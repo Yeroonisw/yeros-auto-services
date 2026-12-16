@@ -1,3 +1,5 @@
+import RepairJobs, { RepairDetails } from "./RepairJobs.jsx";
+import { newLine } from "./jobGroups.js";
 import OrderCheckout from "./OrderCheckout.jsx";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, CalendarDays, CarFront, Clock3, Download, Hash, Plus, Save, UserRound, X } from "lucide-react";
@@ -20,7 +22,7 @@ function orderToForm(order) {
     customer: order.customer?._id || order.customer || "",
     vehicle: order.vehicle?._id || order.vehicle || "",
     status: order.status || "pending",
-    services: order.services?.length ? order.services.map((item) => ({ ...item, description: item.description || "", quantity: item.quantity || 1, price: item.price || 0, cost: item.cost || 0, laborHours: item.laborHours || 0, laborReference: item.laborReference || "", laborSourceUrl: item.laborSourceUrl || "" })) : [{ description: "", quantity: 1, price: 0, cost: 0, laborHours: 0, laborReference: "", laborSourceUrl: "" }],
+    services: order.services?.length ? order.services.map((item) => ({ ...item, description: item.description || "", quantity: item.quantity ?? 1, price: item.price || 0, cost: item.cost || 0, laborHours: item.laborHours || 0, laborReference: item.laborReference || "", laborSourceUrl: item.laborSourceUrl || "" })) : [newLine("first")],
     dtcCodes: order.dtcCodes?.length ? order.dtcCodes.map(({ code, description, status }) => ({
       code: code || "",
       description: description || "",
@@ -101,7 +103,7 @@ export default function WorkOrderDetail() {
   }, [form]);
   const partsCost = useMemo(() => {
     if (!form) return 0;
-    return form.services.reduce((sum, item) => sum + Number(item.cost || 0), 0);
+    return form.services.reduce((sum, item) => sum + Number(item.quantity || 0) * Number(item.cost || 0), 0);
   }, [form]);
   const invoiceTotal = subtotal * (1 + Number(form?.taxRate || 0) / 100);
 
@@ -118,6 +120,7 @@ export default function WorkOrderDetail() {
   }
 
   function updateService(index, field, value) {
+    if (field === "description") setLaborLookup(current => ({ ...current, [index]: {} }));
     setForm({ ...form, services: form.services.map((item, itemIndex) => itemIndex === index ? { ...item, [field]: value, ...(field === "description" ? { laborHours: 0, laborReference: "", laborSourceUrl: "" } : {}) } : item) });
   }
 
@@ -129,7 +132,7 @@ export default function WorkOrderDetail() {
       const { data } = await api.get("/work-orders/labor-times", { params: { vehicleId: form.vehicle, service: service.description } });
       if (data.matches?.length === 1) {
         const match = data.matches[0];
-        setForm((current) => ({ ...current, services: current.services.map((item, itemIndex) => itemIndex === index ? { ...item, laborHours: match.hours, laborReference: match.operation, laborSourceUrl: data.manualUrl } : item) }));
+        setForm((current) => ({ ...current, services: current.services.map((item, itemIndex) => itemIndex === index && item.description === service.description && item.lineType === service.lineType ? { ...item, laborHours: match.hours, laborReference: match.operation, laborSourceUrl: data.manualUrl } : item) }));
       }
       setLaborLookup((current) => ({ ...current, [index]: { loading: false, matches: data.matches || [], message: data.message || "", manualUrl: data.manualUrl || "" } }));
     } catch (requestError) {
@@ -234,26 +237,9 @@ export default function WorkOrderDetail() {
           <label>Status<select value={form.status} onChange={(event) => setForm({ ...form, status: event.target.value })}>{Object.entries(labels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
           <label>Payment method<select value={form.paymentMethod} onChange={(event) => setForm({ ...form, paymentMethod: event.target.value })}>{paymentMethods.map((method) => <option key={method} value={method}>{method}</option>)}</select></label>
           <label>Amount paid to date ($)<input type="number" min="0" step="0.01" value={form.amountPaid} onChange={(event) => setForm({ ...form, amountPaid: Number(event.target.value) })} /></label>
-          <div className="span-2 service-editor">
-            <div className="service-heading">
-              <strong>Services and parts</strong>
-              <button type="button" className="text-button" onClick={() => setForm({ ...form, services: [...form.services, { description: "", quantity: 1, price: 0, cost: 0, laborHours: 0, laborReference: "", laborSourceUrl: "" }] })}><Plus size={13} /> Add line</button>
-            </div>
-            <div className="service-row service-labels"><span>Description</span><span>Qty</span><span>Sale price</span><span>Part cost</span><span /></div>
-            {form.services.map((item, index) => <div className="service-row" key={index}>
-              <input aria-label="Description" placeholder="Description" value={item.description} onChange={(event) => updateService(index, "description", event.target.value)} onBlur={() => lookupLaborTime(index)} />
-              <input aria-label="Quantity" type="number" min="0" step="0.1" value={item.quantity} onChange={(event) => updateService(index, "quantity", Number(event.target.value))} />
-              <input aria-label="Price" type="number" min="0" step="0.01" value={item.price} onChange={(event) => updateService(index, "price", Number(event.target.value))} />
-              <input aria-label="Internal part cost" type="number" min="0" step="0.01" value={item.cost || 0} onChange={(event) => updateService(index, "cost", Number(event.target.value))} />
-              <button type="button" className="remove-line" onClick={() => setForm({ ...form, services: form.services.filter((_, itemIndex) => itemIndex !== index) })} disabled={form.services.length === 1}>x</button>
-              <div style={{ gridColumn: "1 / -1", display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
-                <button type="button" className="text-button" onClick={() => lookupLaborTime(index)} disabled={!form.vehicle || !item.description.trim() || laborLookup[index]?.loading}>{laborLookup[index]?.loading ? "Searching manual..." : "Find labor time in manual"}</button>
-                {item.laborHours > 0 && <span>{Number(item.laborHours).toFixed(1)} h · {item.laborReference} {item.laborSourceUrl && <a href={item.laborSourceUrl} target="_blank" rel="noreferrer">Source</a>}</span>}
-                {laborLookup[index]?.message && <small>{laborLookup[index].message}</small>}
-                {laborLookup[index]?.matches?.length > 1 && laborLookup[index].matches.map((match, matchIndex) => <button type="button" className="text-button" key={matchIndex} onClick={() => selectLaborTime(index, laborLookup[index], match)}>{match.operation} · {match.hours} h</button>)}
-              </div>
-            </div>)}
-          </div>
+          <RepairJobs form={form} setForm={setForm} updateService={updateService}
+            laborLookup={laborLookup} setLaborLookup={setLaborLookup} lookupLaborTime={lookupLaborTime}
+            selectLaborTime={selectLaborTime} />
           <div className="span-2 service-editor">
             <div className="service-heading">
               <strong>Diagnostic trouble codes</strong>
@@ -282,7 +268,7 @@ export default function WorkOrderDetail() {
             <label>One-way road miles from shop<input type="number" min="0" step="0.1" value={form.travelDistanceMilesOneWay} onChange={(event) => setForm({ ...form, travelDistanceMilesOneWay: Number(event.target.value) })} /></label>
             <p className="detail-empty">Round trip: {(Number(form.travelDistanceMilesOneWay || 0) * 2).toLocaleString()} mi · Travel charge: {money.format(calculateTravelFee(form.travelDistanceMilesOneWay, form.travelRatePerMile))}</p>
           </div>
-          <label>Labor<input type="number" min="0" step="0.01" value={form.labor} onChange={(event) => setForm({ ...form, labor: Number(event.target.value) })} /></label>
+          {order.labor > 0 && <label>Existing order labor (not included in jobs)<input type="number" min="0" step="0.01" value={form.labor} onChange={(event) => setForm({ ...form, labor: Number(event.target.value) })} /></label>}
           <label>Tax rate (%)<input type="number" min="0" max="100" step="0.01" value={form.taxRate} onChange={(event) => setForm({ ...form, taxRate: Number(event.target.value) })} /></label>
           <label className="span-2">Notes<textarea rows="4" value={form.notes} onChange={(event) => setForm({ ...form, notes: event.target.value })} /></label>
           <div className="order-total span-2"><span>Invoice total</span><strong>{money.format(invoiceTotal)}</strong></div>
@@ -320,10 +306,7 @@ export default function WorkOrderDetail() {
         <section className="panel detail-section">
           <div className="panel-heading"><h2>Services and parts</h2><p>Complete breakdown of this repair.</p></div>
           <div className="detail-lines">
-            <div className="detail-line heading"><span>Description</span><span>Qty</span><span>Price</span><span>Amount</span></div>
-            {order.services.length ? order.services.map((service, index) => <div className="detail-line" key={index}>
-              <strong>{service.description}{service.laborHours > 0 && <small className="table-note">{Number(service.laborHours).toFixed(1)} h · {service.laborReference} {service.laborSourceUrl && <a href={service.laborSourceUrl} target="_blank" rel="noreferrer">Manual</a>}</small>}</strong><span>{service.quantity}</span><span>{money.format(service.price)}</span><span>{money.format(service.quantity * service.price)}</span>
-            </div>) : <p className="detail-empty">No service lines recorded.</p>}
+            <RepairDetails services={order.services} />
             {order.labor > 0 && <div className="detail-line labor"><strong>Labor</strong><span /><span /><span>{money.format(order.labor)}</span></div>}
             {Number(order.travelDistanceMilesOneWay || 0) > 0 && <div className="detail-line labor"><strong>Mobile travel (round trip)</strong><span>{(Number(order.travelDistanceMilesOneWay) * 2).toLocaleString()} mi</span><span>{money.format(order.travelRatePerMile ?? TRAVEL_RATE_PER_MILE)}/mi</span><span>{money.format(order.travelFee ?? calculateTravelFee(order.travelDistanceMilesOneWay, order.travelRatePerMile))}</span></div>}
           </div>

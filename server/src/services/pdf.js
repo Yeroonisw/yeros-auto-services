@@ -54,14 +54,95 @@ function addBusinessHeader(doc, title, number, date) {
     .text("Lehigh Acres, FL", 368, 86, { width: 200, align: "right" });
 }
 
+export function invoiceJobs(services) {
+  const byId = new Map();
+  for (const item of services) {
+    const id = item.jobId || "original";
+    if (!byId.has(id)) byId.set(id, { name: item.jobName || "", parts: 0, labor: 0, rows: [] });
+    const job = byId.get(id);
+    const labor = item.lineType === "labor";
+    const amount = Number(item.quantity || 0) * Number(item.price || 0);
+    job[labor ? "labor" : "parts"] += amount;
+    job.rows.push({ description: item.description, quantity: item.quantity, price: item.price, amount, labor });
+  }
+  return [...byId.values()];
+}
+
+function drawInvoiceJobs(doc, jobs, options, generalLabor, travelFee, miles, rate) {
+  const ink = "#122338";
+  let y = 274;
+  function cell(text, x, width, align = "right") {
+    doc.text(String(text), x, y, { width, align, lineBreak: false });
+  }
+  function heading() {
+    doc.roundedRect(44, y, 524, 21, 3).fill(ink);
+    y += 6;
+    doc.font("Helvetica-Bold").fontSize(8).fillColor("#ffffff");
+    cell("DESCRIPTION", 52, 216, "left");
+    cell("QTY", 270, 30);
+    cell("UNIT", 302, 57);
+    cell("LABOR", 361, 62);
+    cell("PARTS", 425, 62);
+    cell("TOTAL", 489, 70);
+    y += 19;
+  }
+  function nextPage() {
+    doc.font("Helvetica-Oblique").fontSize(9).fillColor("#526270").text("Continued on next page", 44, y + 8);
+    doc.addPage();
+    addBusinessHeader(doc, "INVOICE", options.number, options.date);
+    y = 130;
+    heading();
+  }
+  function title(job, number, continued) {
+    doc.rect(44, y, 524, 18).fill("#e6f3ef");
+    y += 4;
+    doc.fillColor("#10554d").font("Helvetica-Bold").fontSize(8.5);
+    const label = "Job " + number + "  /  " + (job.name || "Services and parts");
+    doc.text(label + (continued ? " (cont.)" : ""), 52, y, { width: 303, height: 11, ellipsis: true });
+    if (!continued) {
+      cell(currency.format(job.labor), 361, 62);
+      cell(currency.format(job.parts), 425, 62);
+      cell(currency.format(job.labor + job.parts), 489, 70);
+    }
+    y += 16;
+  }
+  function row(item, job, number) {
+    const text = String(item.description || "").replace(/\s+/g, " ").trim();
+    doc.font("Helvetica").fontSize(8);
+    const height = Math.min(100, Math.max(16, doc.heightOfString(text, { width: 212 }) + 6));
+    if (y + height > 472) {
+      nextPage();
+      if (job) title(job, number, true);
+    }
+    doc.font("Helvetica").fontSize(8).fillColor(ink);
+    doc.text(text, 52, y, { width: 212, height: height - 2, ellipsis: true });
+    cell(item.quantity, 270, 30);
+    cell(currency.format(item.price), 302, 57);
+    if (!item.travel) cell(currency.format(item.amount), item.labor ? 361 : 425, 62);
+    cell(currency.format(item.amount), 489, 70);
+    y += height;
+    doc.moveTo(44, y - 3).lineTo(568, y - 3).lineWidth(0.4).strokeColor("#dfe6ed").stroke();
+  }
+  heading();
+  jobs.forEach((job, i) => {
+    const firstHeight = doc.font("Helvetica").fontSize(8).heightOfString(String(job.rows[0].description || ""), { width: 212 });
+    if (y + 20 + Math.min(100, Math.max(16, firstHeight + 6)) > 472) nextPage();
+    title(job, i + 1, false);
+    for (const item of job.rows) row(item, job, i + 1);
+  });
+  if (generalLabor) row({ description: "General labor", labor: true, quantity: 1, price: generalLabor, amount: generalLabor });
+  if (travelFee) row({ description: "Mobile travel (round trip, miles)", travel: true, quantity: miles, price: rate, amount: travelFee });
+}
+
 function addInvoice(doc, record, options) {
   const navy = "#0b1324";
   const blue = "#1d4ed8";
   const muted = "#64748b";
   const line = "#d7e0ea";
   const services = Array.isArray(record.services) ? record.services : [];
-  const serviceTotal = services.reduce((sum, item) => sum + Number(item.quantity || 0) * Number(item.price || 0), 0);
-  const laborTotal = Number(record.labor || 0);
+  const jobs = invoiceJobs(services);
+  const serviceTotal = jobs.reduce((sum, job) => sum + job.parts, 0);
+  const laborTotal = jobs.reduce((sum, job) => sum + job.labor, Number(record.labor || 0));
   const travelMilesOneWay = Number(record.travelDistanceMilesOneWay || 0);
   const travelRatePerMile = Number(record.travelRatePerMile ?? 2.5);
   const travelRoundTripMiles = travelMilesOneWay * 2;
@@ -98,46 +179,7 @@ function addInvoice(doc, record, options) {
   doc.text(`Mileage: ${record.vehicle?.mileage ? Number(record.vehicle.mileage).toLocaleString() : "-"}`, 438, 216, { width: 118, lineBreak: false });
   doc.text(`VIN: ${record.vehicle?.vin || "-"}`, 318, 232, { width: 238, lineBreak: false });
 
-  const tableY = 274;
-  const tableBottom = 470;
-  const rows = Math.max(1, services.length + (laborTotal > 0 ? 1 : 0) + (travelFee > 0 ? 1 : 0));
-  const rowHeight = Math.max(12, Math.min(23, Math.floor((tableBottom - tableY - 27) / rows)));
-  const fontSize = rowHeight < 16 ? 6.5 : 7.6;
-  doc.roundedRect(44, tableY, 524, 24, 3).fill(navy);
-  doc.font("Helvetica-Bold").fontSize(7).fillColor("#ffffff");
-  doc.text("QTY", 52, tableY + 8, { width: 30, align: "center" });
-  doc.text("SERVICES PERFORMED", 90, tableY + 8, { width: 250 });
-  doc.text("LABOR", 350, tableY + 8, { width: 62, align: "right" });
-  doc.text("PARTS", 422, tableY + 8, { width: 62, align: "right" });
-  doc.text("TOTAL", 494, tableY + 8, { width: 62, align: "right" });
-  let y = tableY + 31;
-  if (!services.length && !laborTotal && !travelFee) doc.font("Helvetica").fontSize(8).fillColor(muted).text("No services recorded", 90, y);
-  services.forEach((item) => {
-    const amount = Number(item.quantity || 0) * Number(item.price || 0);
-    doc.font("Helvetica").fontSize(fontSize).fillColor(navy);
-    doc.text(String(item.quantity ?? 1), 52, y, { width: 30, align: "center", lineBreak: false });
-    doc.text(compactText(item.description, rowHeight < 16 ? 54 : 78), 90, y, { width: 250, lineBreak: false });
-    doc.text(currency.format(0), 350, y, { width: 62, align: "right", lineBreak: false });
-    doc.text(currency.format(amount), 422, y, { width: 62, align: "right", lineBreak: false });
-    doc.text(currency.format(amount), 494, y, { width: 62, align: "right", lineBreak: false });
-    doc.moveTo(52, y + rowHeight - 5).lineTo(556, y + rowHeight - 5).lineWidth(0.5).strokeColor("#e7edf3").stroke();
-    y += rowHeight;
-  });
-  if (laborTotal > 0) {
-    doc.font("Helvetica-Bold").fontSize(fontSize).fillColor(navy).text("1", 52, y, { width: 30, align: "center" });
-    doc.text("Labor / Mobile service", 90, y, { width: 250, lineBreak: false });
-    doc.text(currency.format(laborTotal), 350, y, { width: 62, align: "right", lineBreak: false });
-    doc.text(currency.format(0), 422, y, { width: 62, align: "right", lineBreak: false });
-    doc.text(currency.format(laborTotal), 494, y, { width: 62, align: "right", lineBreak: false });
-    y += rowHeight;
-  }
-  if (travelFee > 0) {
-    doc.font("Helvetica").fontSize(fontSize).fillColor(navy).text(travelRoundTripMiles.toLocaleString(), 52, y, { width: 30, align: "center", lineBreak: false });
-    doc.text(`Mobile travel (round trip @ ${currency.format(travelRatePerMile)}/mi)`, 90, y, { width: 250, lineBreak: false });
-    doc.text(currency.format(0), 350, y, { width: 62, align: "right", lineBreak: false });
-    doc.text(currency.format(0), 422, y, { width: 62, align: "right", lineBreak: false });
-    doc.text(currency.format(travelFee), 494, y, { width: 62, align: "right", lineBreak: false });
-  }
+  drawInvoiceJobs(doc, jobs, options, Number(record.labor || 0), travelFee, travelRoundTripMiles, travelRatePerMile);
 
   doc.font("Helvetica-Bold").fontSize(8).fillColor(navy).text("PAYMENT METHOD", 44, 492);
   paymentOption(doc, "Cash", payment.includes("cash") && !payment.includes("app"), 44, 511);

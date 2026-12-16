@@ -1,0 +1,33 @@
+.repair-jobs, .repair-job, .repair-item, .repair-jobs label:not(.file-action) { display: grid; gap: 10px; min-width: 0; }
+.repair-jobs { grid-template-columns: minmax(0,1fr); }
+.repair-job, .job-detail { padding: 16px; border: 1px solid #dce6e6; border-radius: 12px; color: #203a42; background: white; }
+.repair-jobs label:not(.file-action) { font-size: 12px; font-weight: 600; gap: 5px; }
+.repair-jobs .job-title { color: #11675f; }
+.repair-jobs :is(input,select) { width: 100%; min-width: 0; color: #192a36; padding: 9px; background: #fff; border: 1px solid #d4dfdf; border-radius: 8px; min-height: 40px; font-size: 15px; }
+.repair-item { border-top: 1px solid #e3ebec; padding: 12px 0 4px; }
+.job-item-top,.job-prices,.job-summary-line { display:grid; gap:10px; align-items:end; grid-template-columns: minmax(96px, .36fr) minmax(0,1fr) 38px; }
+.job-prices { grid-template-columns: 1fr 1.25fr 1.4fr auto; align-items:center; }
+.job-prices strong { margin-left: auto; grid-column: -2; align-self:end; padding-block: 10px; }
+.job-buttons,.job-sums,.job-manual { display:flex; align-items:center; gap:12px; flex-wrap:wrap; font-size:13px; }
+.job-manual { color:#536672; }
+.job-buttons button,.job-item-top button,.job-buttons .file-action { background:#e8f4f1; color:#0c5651; border:0; border-radius:8px; font-weight:600; padding:10px; cursor:pointer; }
+.job-buttons .file-action input { display:none; }
+.job-item-top button { color:#9c3643; background:#fff1f1; font-size:18px; }
+.repair-job button:disabled { opacity:.45; cursor:default; }
+.job-sums { border-top:1px solid #dfe9e8; padding-top:12px; color:#526270; font-variant-numeric:tabular-nums; }
+.job-sums strong { color:#0d6059; margin-left:auto; }
+.job-detail { margin-bottom:12px; }
+.job-detail h3 { margin:0; font-size:16px; overflow-wrap:anywhere; }
+.job-summary-line { grid-template-columns:minmax(0,1fr) auto auto; align-items:center; font-size:13px; padding:10px 0; overflow-wrap:anywhere; }
+.job-summary-line small { display:block; color:#536672; }
+@media(max-width:600px){
+  .repair-job,.job-detail { padding:10px; }
+  .job-prices { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .job-prices strong { grid-column:2; }
+  .job-item-top { grid-template-columns:minmax(0,1fr) 42px; }
+  .job-item-top label:nth-child(2) { grid-column:1/-1; grid-row:2; }
+  .job-summary-line { grid-template-columns:1fr auto; }
+  .job-summary-line > div { grid-column:1/-1; }
+  .job-sums strong { width:100%; }
+  .repair-jobs :is(input,select) { font-size:16px; }
+}
